@@ -11,7 +11,7 @@
   programs.prettier.enable = true;
 
   # Python
-  programs.ruff.enable = true;
+  programs.ruff-format.enable = true;
 
   # Shell.
   programs.shfmt = {
