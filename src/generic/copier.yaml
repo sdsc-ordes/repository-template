@@ -74,6 +74,13 @@ project_license:
     - apache2
   default: apache2
 
+project_git_hooks:
+  type: bool
+  help: >-
+    Add optional Git pre-commit hooks (format and Git LFS checks)?
+    Nothing is installed automatically: each developer opts in with `just hooks::install`.
+  default: true
+
 _jinja_extensions:
   - jinja2_time.TimeExtension
   - jinja2_slug.SlugExtension
