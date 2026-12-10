@@ -66,9 +66,13 @@ test template="python": ci-setup setup
 
     echo "Copy needed common files."
     cp -rf src/.common "src/{{template}}"
-    if [ "${CI:-}" = "true" ] && git diff --exit-code -q "src/{{template}}"; then
-       ci::print_error "You have diffs in 'src/{{template}}':" \
-            "$(git diff --name-only 'src/{{template}}')"
+    if ci::is_running; then
+        # Changed and newly copied (untracked) files both count as drift.
+        drift=$(git status --porcelain --untracked-files=all -- "src/{{template}}/.common")
+        [ -z "$drift" ] ||
+            ci::die "'src/{{template}}/.common' is out of sync with 'src/.common':" \
+                "$drift" \
+                "Copy 'src/.common' into 'src/{{template}}' and commit the result."
     fi
 
     uv run copier copy --trust -w  \
