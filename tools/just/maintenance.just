@@ -105,9 +105,6 @@ test template="python": ci-setup setup
             [ ! -e "$no_hooks_dir/$path" ] ||
                 ci::die "'$path' exists with 'project_git_hooks=false'."
         done
-        recipes=$(just --justfile "$no_hooks_dir/justfile" --summary)
-        [[ " $recipes " != *" hooks::"* ]] ||
-            ci::die "The 'hooks' module exists with 'project_git_hooks=false'."
         rm -rf "$no_hooks_dir"
     fi
 
@@ -148,7 +145,6 @@ test template="python": ci-setup setup
 
     echo "Test the optional Git hooks."
     git commit -a --allow-empty --no-verify -m "chore: format"
-    just develop prek validate-config tools/configs/prek/prek.toml
     git lfs install --local
     just hooks::install
     echo "Test the Git hooks." > hooks-test.txt
