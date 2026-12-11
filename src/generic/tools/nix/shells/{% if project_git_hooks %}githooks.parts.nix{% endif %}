@@ -1,0 +1,19 @@
+{
+  ...
+}:
+{
+  perSystem =
+    {
+      pkgs,
+      ...
+    }:
+    {
+      # Provide `prek` to install and run the optional Git hooks
+      # in `tools/configs/prek/prek.toml` (see `just hooks::install`).
+      toolchains.general = [
+        {
+          packages = [ pkgs.prek ];
+        }
+      ];
+    };
+}
