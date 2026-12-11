@@ -90,6 +90,24 @@ test template="python": ci-setup setup
             "$build_dir"
     fi
 
+    if [ "{{template}}" = "generic" ]; then
+        echo "Test rendering without the optional Git hooks."
+        no_hooks_dir="{{output_dir}}/generic-no-hooks"
+        rm -rf "$no_hooks_dir"
+        uv run copier copy --trust -w \
+            --data "project_language=generic" \
+            --data "project_git_hooks=false" \
+            --defaults \
+            src/generic \
+            "$no_hooks_dir"
+        for path in tools/configs/prek tools/just/hooks.just \
+            tools/nix/shells/githooks.parts.nix; do
+            [ ! -e "$no_hooks_dir/$path" ] ||
+                ci::die "'$path' exists with 'project_git_hooks=false'."
+        done
+        rm -rf "$no_hooks_dir"
+    fi
+
     # Test the templated output.
     cd "${build_dir}" &&
         git init && git add . && \
@@ -124,6 +142,15 @@ test template="python": ci-setup setup
 
     just develop just setup
     just develop just format
+
+    echo "Test the optional Git hooks."
+    git commit -a --allow-empty --no-verify -m "chore: format"
+    git lfs install --local
+    just hooks::install
+    echo "Test the Git hooks." > hooks-test.txt
+    git add hooks-test.txt
+    git commit -m "chore: test the Git hooks"
+
     just develop just lint
     just develop just build
     just develop just run
