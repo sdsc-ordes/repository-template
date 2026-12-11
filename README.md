@@ -67,8 +67,9 @@ top-level structure with the following features.
 - Language specific best-practice setup for [`rust`](#rust-template),
   [`go`](#go-template) or [`python`](#python-template).
 - Formatting with [`treefmt-nix`](https://github.com/numtide/treefmt-nix).
-- [Githooks](https://github.com/gabyx/githooks) (optional) which runs
-  `pre-commit` checks:
+- Git pre-commit hooks with [`prek`](https://github.com/j178/prek) (optional,
+  asked when rendering; each developer installs them with
+  `just hooks::install`):
   - Git LFS checks.
   - Format with `treefmt-nix`.
 - [Devcontainer](https://containers.dev): _not-yet-provided_ (future, based on
