@@ -64,16 +64,16 @@ test template="python": ci-setup setup
         mkdir -p "$build_dir" &&
         chmod -R +w "$build_dir"
 
-    echo "Copy needed common files."
+    echo "Replace common files with a fresh copy of 'src/.common'."
     rm -rf "src/{{template}}/.common"
     cp -r src/.common "src/{{template}}/"
     if ci::is_running; then
-        # Changed and newly copied (untracked) files both count as drift.
+        # Changed, deleted, and newly copied (untracked) files all count as drift.
         drift=$(git status --porcelain --untracked-files=all -- "src/{{template}}/.common")
         [ -z "$drift" ] ||
             ci::die "'src/{{template}}/.common' is out of sync with 'src/.common':" \
                 "$drift" \
-                "Copy 'src/.common' into 'src/{{template}}' and commit the result."
+                "Replace 'src/{{template}}/.common' with a fresh copy of 'src/.common' and commit the result."
     fi
 
     uv run copier copy --trust -w  \
