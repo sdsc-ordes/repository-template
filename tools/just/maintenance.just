@@ -65,7 +65,8 @@ test template="python": ci-setup setup
         chmod -R +w "$build_dir"
 
     echo "Copy needed common files."
-    cp -rf src/.common "src/{{template}}"
+    rm -rf "src/{{template}}/.common"
+    cp -r src/.common "src/{{template}}/"
     if ci::is_running; then
         # Changed and newly copied (untracked) files both count as drift.
         drift=$(git status --porcelain --untracked-files=all -- "src/{{template}}/.common")
