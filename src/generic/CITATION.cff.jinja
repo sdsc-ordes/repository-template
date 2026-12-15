@@ -9,10 +9,10 @@ authors:
     orcid: "..."
     affiliation: "{{ project_affiliation }}"
 {%- endfor %}
-date-released: {% now 'utc', '%Y-%M-%d' %}
+date-released: {% now 'utc', '%Y-%m-%d' %}
 version: "{{ project_version }}"
 doi: ""
 url: {{ project_url }}
 repository-code: {{ project_url }}
 keywords: []
-license: {{ project_license }}
+license: {{ project_license_spdx }}

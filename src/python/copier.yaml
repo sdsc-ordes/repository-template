@@ -28,6 +28,19 @@ project_version:
     'project_version' must follow semantic versioning.
     {% endif %}
 
+project_license:
+  type: str
+  help: See generic template.
+  choices:
+    - mit
+    - apache2
+  default: apache2
+
+project_license_spdx:
+  type: str
+  default: "{{ {'mit': 'MIT', 'apache2': 'Apache-2.0'}[project_license] }}"
+  when: false
+
 # Non-parent options.
 module_name:
   type: str
