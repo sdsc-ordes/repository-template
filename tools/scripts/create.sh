@@ -23,12 +23,13 @@ function parse_args() {
     while [[ $# -gt 0 ]]; do
         case $1 in
         -t | --template)
+            [[ $# -ge 2 ]] || die_help "Option '$1' needs a value."
             TEMPLATE="$2"
             shift
             ;;
         -d | --destination)
-            # Make absolute (resolve symlinks etc...)
-            DESTINATION="$(realpath "$2")"
+            [[ $# -ge 2 ]] || die_help "Option '$1' needs a value."
+            DESTINATION="$2"
             shift
             ;;
         --help)
@@ -54,19 +55,21 @@ function activate_python_venv() {
     fi
 
     # Activate python environment.
-    venv_dir="$UV_PROJECT_ENVIRONMENT"
+    venv_dir="${UV_PROJECT_ENVIRONMENT:?not set, run this through just create}"
     echo "Activating python environment in '$venv_dir'."
     source "$venv_dir/bin/activate"
 }
 
 parse_args "$@"
 
-[[ $TEMPLATE =~ generic|rust|go|python ]] ||
+[[ $TEMPLATE =~ ^(generic|rust|go|python)$ ]] ||
     die_help "No such template '$TEMPLATE' to template"
 [[ -n $DESTINATION ]] ||
     die_help "Destination is empty."
 
 mkdir -p "$DESTINATION"
+# Make absolute (resolve symlinks etc...)
+DESTINATION="$(realpath "$DESTINATION")"
 cd "$ROOT_DIR"
 
 activate_python_venv
