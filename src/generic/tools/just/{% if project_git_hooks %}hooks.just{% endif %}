@@ -1,0 +1,14 @@
+set positional-arguments
+set shell := ["bash", "-cue"]
+
+default:
+    just --list --unsorted -f "{{source_file()}}"
+
+# Install the Git pre-commit hooks (format and Git LFS checks) in your clone.
+[no-cd]
+install *args:
+    #!/usr/bin/env bash
+    set -eu
+    root_dir=$(git rev-parse --show-toplevel) || exit 1
+    cd "$root_dir"
+    just develop prek install -c tools/configs/prek/prek.toml "$@"

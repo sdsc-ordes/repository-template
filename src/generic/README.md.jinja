@@ -51,6 +51,11 @@ Read first the [Contribution Guidelines](/CONTRIBUTING.md).
 
 For technical documentation on setup and development, see the
 [Development Guide](docs/development-guide.md)
+{%- if project_git_hooks %}
+
+Optionally, install the Git pre-commit hooks (format and Git LFS checks) in
+your clone with `just hooks::install`.
+{%- endif %}
 
 ## Acknowledgement
 
