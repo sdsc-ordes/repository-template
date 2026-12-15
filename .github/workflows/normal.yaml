@@ -50,6 +50,7 @@ jobs:
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     needs:
       - test-templates
+      - test-image
 
     permissions:
       contents: read

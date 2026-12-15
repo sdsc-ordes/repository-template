@@ -64,11 +64,16 @@ test template="python": ci-setup setup
         mkdir -p "$build_dir" &&
         chmod -R +w "$build_dir"
 
-    echo "Copy needed common files."
-    cp -rf src/.common "src/{{template}}"
-    if [ "${CI:-}" = "true" ] && git diff --exit-code -q "src/{{template}}"; then
-       ci::print_error "You have diffs in 'src/{{template}}':" \
-            "$(git diff --name-only 'src/{{template}}')"
+    echo "Replace common files with a fresh copy of 'src/.common'."
+    rm -rf "src/{{template}}/.common"
+    cp -r src/.common "src/{{template}}/"
+    if ci::is_running; then
+        # Changed, deleted, and newly copied (untracked) files all count as drift.
+        drift=$(git status --porcelain --untracked-files=all -- "src/{{template}}/.common")
+        [ -z "$drift" ] ||
+            ci::die "'src/{{template}}/.common' is out of sync with 'src/.common':" \
+                "$drift" \
+                "Replace 'src/{{template}}/.common' with a fresh copy of 'src/.common' and commit the result."
     fi
 
     uv run copier copy --trust -w  \
