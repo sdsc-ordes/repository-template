@@ -90,6 +90,7 @@ test template="python": ci-setup setup
             --data "project_version=$(yq -r ".project_version" "$answer_file")" \
             --data "project_description=$(yq -r ".project_description" "$answer_file")" \
             --data "project_url=$(yq -r ".project_url" "$answer_file")" \
+            --data "project_license=$(yq -r ".project_license" "$answer_file")" \
             --defaults \
             "src/{{template}}" \
             "$build_dir"

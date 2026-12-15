@@ -74,6 +74,11 @@ project_license:
     - apache2
   default: apache2
 
+project_license_spdx:
+  type: str
+  default: "{{ {'mit': 'MIT', 'apache2': 'Apache-2.0'}[project_license] }}"
+  when: false
+
 project_git_hooks:
   type: bool
   help: >-
