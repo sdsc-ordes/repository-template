@@ -3,11 +3,13 @@ description: "Sets up Nix and Cachix"
 
 inputs:
   cachix_cache_name:
-    description: "Cachix cache name"
-    required: true
+    description: "Cachix cache name (Cachix is skipped if empty)"
+    required: false
+    default: ""
   cachix_auth_token:
     description: "Cachix authentication token"
-    required: true
+    required: false
+    default: ""
 
 runs:
   using: "composite"
@@ -16,6 +18,7 @@ runs:
       with:
         nix_path: nixpkgs=channel:nixos-unstable
     - uses: cachix/cachix-action@v18
+      if: inputs.cachix_cache_name != ''
       with:
         name: "${{ inputs.cachix_cache_name }}"
         authToken: "${{ inputs.cachix_auth_token }}"
