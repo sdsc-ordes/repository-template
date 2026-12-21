@@ -230,7 +230,7 @@ The following workflows are defined on all repositories:
 
 # Development
 
-Read first the [Contribution Guidelines](/CONTRIBUTING.md).
+Read first the [Contribution Guidelines](CONTRIBUTING.md).
 
 For technical documentation on setup and development, see the
 [Development Guide](docs/development-guide.md)
