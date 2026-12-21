@@ -9,7 +9,11 @@ ROOT_DIR=$(git rev-parse --show-toplevel)
 function main() {
     "$ROOT_DIR/tools/scripts/setup-config-files.sh"
     {%- if project_language == "python" %}
-    ci::setup_python_venv
+    # In the Nix shell, devenv sets `UV_PROJECT_ENVIRONMENT`.
+    if [ ! -d "${UV_PROJECT_ENVIRONMENT:-$ROOT_DIR/.venv}" ]; then
+        ci::print_info "Setting up Python venv with 'uv sync'."
+        uv sync --project "$ROOT_DIR"
+    fi
     {%- endif %}
 }
 

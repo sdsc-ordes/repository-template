@@ -48,12 +48,3 @@ function ci::die() {
 function ci::is_running() {
     [ "${CI:-}" = "true" ] || return
 }
-
-function ci::setup_python_venv() {
-    ci::print_info "Python virtual env. dir '$UV_PROJECT_ENVIRONMENT' set."
-
-    if [ ! -d "$UV_PROJECT_ENVIRONMENT" ]; then
-        ci::print_info "Setting up venv environment in '$UV_PROJECT_ENVIRONMENT'."
-        uv sync
-    fi
-}
