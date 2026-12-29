@@ -23,12 +23,13 @@ function parse_args() {
     while [[ $# -gt 0 ]]; do
         case $1 in
         -t | --template)
+            [[ $# -ge 2 ]] || die_help "Option '$1' needs a value."
             TEMPLATE="$2"
             shift
             ;;
         -d | --destination)
-            # Make absolute (resolve symlinks etc...)
-            DESTINATION="$(realpath "$2")"
+            [[ $# -ge 2 ]] || die_help "Option '$1' needs a value."
+            DESTINATION="$2"
             shift
             ;;
         --help)
@@ -54,17 +55,24 @@ function activate_python_venv() {
     fi
 
     # Activate python environment.
-    venv_dir="$UV_PROJECT_ENVIRONMENT"
+    venv_dir="${UV_PROJECT_ENVIRONMENT:?not set, run this through just create}"
     echo "Activating python environment in '$venv_dir'."
     source "$venv_dir/bin/activate"
 }
 
 parse_args "$@"
 
-[[ $TEMPLATE =~ generic|rust|go|python ]] ||
+[[ $TEMPLATE =~ ^(generic|rust|go|python)$ ]] ||
     die_help "No such template '$TEMPLATE' to template"
 [[ -n $DESTINATION ]] ||
     die_help "Destination is empty."
+
+# Make absolute (resolve symlinks etc...), relative to where the user ran `just create`.
+cd "${REPO_TEMPLATE_INVOCATION_DIR:-$PWD}"
+DESTINATION="$(realpath -m -- "$DESTINATION")"
+[[ "$DESTINATION/" != "$(realpath "$ROOT_DIR")/"* ]] ||
+    ci::die "Destination '$DESTINATION' is inside the template repository." \
+        "Choose a folder outside of '$ROOT_DIR'."
 
 mkdir -p "$DESTINATION"
 cd "$ROOT_DIR"
@@ -99,8 +107,12 @@ if ! git -C "$DESTINATION" rev-parse --show-toplevel &>/dev/null; then
     git -C "$DESTINATION" init || ci::die "Could not initialize Git repo."
 fi
 
-if [ "$(git -C "$DESTINATION" rev-parse --show-toplevel 2>/dev/null)" == "$DESTINATION" ]; then
+toplevel="$(git -C "$DESTINATION" rev-parse --show-toplevel)"
+if [ "$toplevel" == "$DESTINATION" ]; then
     # If we are inside the top level, add the files directly.
     ci::print_info "Staging all files."
     git -C "$DESTINATION" add . || ci::die "Could not stage all files."
+else
+    ci::print_warn "'$DESTINATION' is inside the Git repo '$toplevel'." \
+        "No Git repo was initialized and no files were staged."
 fi
