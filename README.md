@@ -217,10 +217,10 @@ The following workflows are defined on all repositories:
   - Linting, testing, building the default targets in all templates.
 
 - [`format.yaml`](./src/generic/.github/workflows/format.yaml): Formats the
-  whole repository with `treefmt`, configured over Nix. For it to work with
-  `cachix` (a Nix CI caching mechanism) you need to define two secrets in
-  **Settings** -> **Secrets & variables** -> **Actions** -> **Repositories
-  secrets**:
+  whole repository with `treefmt`, configured over Nix. To use `cachix` (a Nix
+  CI caching mechanism), define two secrets in **Settings** -> **Secrets &
+  variables** -> **Actions** -> **Repositories secrets**. Without them, CI runs
+  without Cachix:
   - `CACHIX_CACHE_NAME`: The cache name you created on
     [cachix.org](https://cachix.org). This is free for public caches, which is
     acceptable for OSS repositories.
