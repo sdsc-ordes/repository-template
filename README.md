@@ -113,7 +113,7 @@ See [arguments explanations here](#arguments).
 ## Arguments
 
 - `<destination>` is the destination folder where you want to place your new
-  repository.
+  repository. It must be outside of this repository.
 - `<language>` is one of the following templates:
   - [`generic`](./src/generic): For a generic repository without any language
     specific needs.

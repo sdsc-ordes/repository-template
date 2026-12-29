@@ -15,7 +15,8 @@ default:
 # Create a new project from a template.
 [group('general')]
 create *args:
-    just develop ./tools/scripts/create.sh "$@"
+    REPO_TEMPLATE_INVOCATION_DIR={{quote(invocation_directory())}} \
+        just develop ./tools/scripts/create.sh "$@"
 
 # Format the whole repository.
 [group('general')]

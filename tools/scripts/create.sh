@@ -67,9 +67,14 @@ parse_args "$@"
 [[ -n $DESTINATION ]] ||
     die_help "Destination is empty."
 
+# Make absolute (resolve symlinks etc...), relative to where the user ran `just create`.
+cd "${REPO_TEMPLATE_INVOCATION_DIR:-$PWD}"
+DESTINATION="$(realpath -m -- "$DESTINATION")"
+[[ "$DESTINATION/" != "$(realpath "$ROOT_DIR")/"* ]] ||
+    ci::die "Destination '$DESTINATION' is inside the template repository." \
+        "Choose a folder outside of '$ROOT_DIR'."
+
 mkdir -p "$DESTINATION"
-# Make absolute (resolve symlinks etc...)
-DESTINATION="$(realpath "$DESTINATION")"
 cd "$ROOT_DIR"
 
 activate_python_venv
@@ -102,8 +107,12 @@ if ! git -C "$DESTINATION" rev-parse --show-toplevel &>/dev/null; then
     git -C "$DESTINATION" init || ci::die "Could not initialize Git repo."
 fi
 
-if [ "$(git -C "$DESTINATION" rev-parse --show-toplevel 2>/dev/null)" == "$DESTINATION" ]; then
+toplevel="$(git -C "$DESTINATION" rev-parse --show-toplevel)"
+if [ "$toplevel" == "$DESTINATION" ]; then
     # If we are inside the top level, add the files directly.
     ci::print_info "Staging all files."
     git -C "$DESTINATION" add . || ci::die "Could not stage all files."
+else
+    ci::print_warn "'$DESTINATION' is inside the Git repo '$toplevel'." \
+        "No Git repo was initialized and no files were staged."
 fi
